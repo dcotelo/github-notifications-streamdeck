@@ -36,13 +36,26 @@ A Stream Deck plugin that displays the count of your unread GitHub notifications
    - Go to https://github.com/settings/tokens
    - Click "Generate new token" → "Generate new token (classic)"
    - Give it a name (e.g., "Stream Deck Notifications")
-   - Select the `notifications` scope
+   - Select the required scope (see [Token Scopes](#token-scopes) below)
    - Click "Generate token"
    - Copy the token (starts with `ghp_`)
 3. Configure the plugin:
    - Click on the button in Stream Deck
    - Paste your GitHub token in the settings panel
    - Set your preferred refresh interval (default: 60 seconds)
+
+### Token Scopes
+
+The scope you need depends on which notifications you want to track:
+
+| Scope | Access |
+|-------|--------|
+| `notifications` | Public repository notifications only |
+| `repo` | All notifications (including private repositories) |
+
+**Note:** Fine-grained personal access tokens are not supported by the GitHub Notifications API. You must use a classic personal access token.
+
+**Important:** While the `repo` scope grants write access to repositories, this plugin only reads notification data and never performs any write operations.
 
 ## Usage
 
@@ -94,7 +107,8 @@ github-notifications-streamdeck/
 
 The plugin uses the GitHub REST API to fetch notifications:
 - Endpoint: `GET https://api.github.com/notifications`
-- Required scope: `notifications`
+- Authentication: Classic Personal Access Token (fine-grained tokens not supported)
+- Required scope: `notifications` (public repos) or `repo` (all repos including private)
 - Rate limit: 5000 requests/hour for authenticated requests
 
 ## License
