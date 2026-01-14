@@ -1,7 +1,10 @@
 import streamDeck from "@elgato/streamdeck";
 
-// Import actions
-import "./actions/github-notifications";
+// Import and register actions
+import { GitHubNotificationsAction } from "./actions/github-notifications";
+
+// Register the action
+streamDeck.actions.registerAction(new GitHubNotificationsAction());
 
 // Connect to the Stream Deck
 streamDeck.connect();
