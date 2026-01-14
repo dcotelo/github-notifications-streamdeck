@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>GitHub Notifications Settings</title>
+  <style>
+    body {
+      margin: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      font-size: 14px;
+      color: #d4d4d4;
+      background-color: #2d2d30;
+    }
+
+    .sdpi-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .sdpi-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sdpi-item-label {
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #555;
+      border-radius: 4px;
+      background-color: #3c3c3c;
+      color: #d4d4d4;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: #007acc;
+    }
+
+    .info {
+      font-size: 12px;
+      color: #999;
+      margin-top: 5px;
+    }
+
+    a {
+      color: #007acc;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #555;
+      border-radius: 4px;
+      background-color: #3c3c3c;
+      color: #d4d4d4;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div class="sdpi-wrapper">
+    <div class="sdpi-item">
+      <div class="sdpi-item-label">GitHub Personal Access Token</div>
+      <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+      <div class="info">
+        Create a token at <a href="https://github.com/settings/tokens" target="_blank">GitHub Settings</a>.
+        <br>Required scope: <strong>notifications</strong>
+      </div>
+    </div>
+
+    <div class="sdpi-item">
+      <div class="sdpi-item-label">Refresh Interval (seconds)</div>
+      <input type="number" id="refreshInterval" value="60" min="10" max="3600">
+      <div class="info">
+        How often to check for new notifications (minimum 10 seconds)
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let websocket = null;
+    let pluginUUID = null;
+    let actionInfo = {};
+
+    // Connect to Stream Deck
+    function connectElgatoStreamDeckSocket(inPort, inPluginUUID, inRegisterEvent, inInfo, inActionInfo) {
+      pluginUUID = inPluginUUID;
+      actionInfo = JSON.parse(inActionInfo);
+
+      websocket = new WebSocket('ws://127.0.0.1:' + inPort);
+
+      websocket.onopen = function() {
+        const json = {
+          event: inRegisterEvent,
+          uuid: inPluginUUID
+        };
+        websocket.send(JSON.stringify(json));
+
+        // Load saved settings
+        requestSettings();
+      };
+
+      websocket.onmessage = function(evt) {
+        const jsonObj = JSON.parse(evt.data);
+
+        if (jsonObj.event === 'didReceiveSettings') {
+          const settings = jsonObj.payload.settings;
+
+          // Update UI with saved settings
+          if (settings.token) {
+            document.getElementById('token').value = settings.token;
+          }
+          if (settings.refreshInterval) {
+            document.getElementById('refreshInterval').value = settings.refreshInterval;
+          }
+        }
+      };
+    }
+
+    function requestSettings() {
+      if (websocket && actionInfo.context) {
+        const json = {
+          event: 'getSettings',
+          context: actionInfo.context
+        };
+        websocket.send(JSON.stringify(json));
+      }
+    }
+
+    function saveSettings() {
+      if (websocket && actionInfo.context) {
+        const settings = {
+          token: document.getElementById('token').value,
+          refreshInterval: parseInt(document.getElementById('refreshInterval').value) || 60
+        };
+
+        const json = {
+          event: 'setSettings',
+          context: actionInfo.context,
+          payload: settings
+        };
+        websocket.send(JSON.stringify(json));
+      }
+    }
+
+    // Save settings when values change
+    document.getElementById('token').addEventListener('input', saveSettings);
+    document.getElementById('refreshInterval').addEventListener('input', saveSettings);
+  </script>
+</body>
+</html>

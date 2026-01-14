@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "GitHub Notifications",
+  "Version": "1.0.0",
+  "Author": "GitHub Notifications",
+  "Description": "Display the count of your GitHub notifications on Stream Deck",
+  "Icon": "imgs/plugin-icon",
+  "UUID": "com.github.notifications",
+  "CodePath": "bin/plugin.js",
+  "Category": "GitHub Notifications",
+  "CategoryIcon": "imgs/category-icon",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.6"
+  },
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "enabled"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "10.15"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Actions": [
+    {
+      "Name": "GitHub Notifications Count",
+      "UUID": "com.github.notifications.count",
+      "Icon": "imgs/action-icon",
+      "Tooltip": "Shows the count of unread GitHub notifications",
+      "PropertyInspectorPath": "ui/property-inspector.html",
+      "States": [
+        {
+          "Image": "imgs/action-icon",
+          "TitleAlignment": "middle",
+          "FontSize": "16"
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "Controllers": ["Keypad"]
+    }
+  ]
+}

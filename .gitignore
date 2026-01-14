@@ -1,0 +1,26 @@
+# Node modules
+node_modules/
+
+# Build artifacts
+com.github.notifications.sdPlugin/bin/
+*.js.map
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
